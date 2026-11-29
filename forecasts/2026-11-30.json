@@ -1,0 +1,19 @@
+{
+  "day": "2026-11-30",
+  "made_at_utc": "2026-11-29T02:32:43Z",
+  "cutoff_utc": "2026-11-29T09:00Z",
+  "in_time": true,
+  "wind_source": "SEMO",
+  "wind_forecast_published_utc": "2026-11-27T18:14Z",
+  "newest_price_day": "2026-11-29",
+  "newest_price_source": "ENTSO-E (hourly, each hour as two equal half-hours)",
+  "methods_without_forecast": [],
+  "context_days": 28,
+  "versions": {
+    "model": "amazon/chronos-2",
+    "chronos-forecasting": "2.3.2",
+    "lightgbm": "4.7.0",
+    "torch": "2.15.0+cpu",
+    "isem_forecast_commit": "cc620b1a76b8000ad1a14e5a524706040f5a3c80"
+  }
+}
