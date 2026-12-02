@@ -9,7 +9,9 @@
 # only with a better input ("save early, replace later": isem-forecast's live.py). Once
 # a day has SEMO's, or its cut-off has passed, the rest stop within seconds. A run that
 # comes too early stops quietly ("not ready yet"); only a run after the cut-off with
-# nothing saved fails.
+# nothing saved fails. A run that comes after 15:00 UTC but before the prices are out
+# doesn't give up: it waits until 01:30 UTC and then forecasts, since GitHub often starts
+# no run at all between 01:00 and 09:00 UTC.
 # The laptop also starts this job by hand at 07:30 Irish time
 # (scripts/morning_forecast.sh), as a spare.
 #
@@ -49,6 +51,7 @@ jobs:
   # Which day, and is there anything to do? Seconds, so the many scheduled runs cost little.
   pick:
     runs-on: ubuntu-latest
+    timeout-minutes: 360 # room to wait for SEMO's prices (below)
     outputs:
       day: ${{ steps.pick.outputs.day }}
       todo: ${{ steps.pick.outputs.todo }}
@@ -66,6 +69,16 @@ jobs:
             day=$(date -u -d '+2 days' +%Y-%m-%d)  # tomorrow's cut-off has passed
           fi
           echo "day=$day" >> "$GITHUB_OUTPUT"
+          # Too early? SEMO publishes the prices this needs at about 01:00 UTC on the day
+          # before. Rather than stop and hope GitHub starts another run in time, wait (up
+          # to 5 h 45 min; free on a public repository), then look again at what's saved.
+          ready=$(date -u -d "$day -1 day 01:30" +%s)
+          wait=$(( ready - $(date -u +%s) ))
+          if [ "$wait" -gt 0 ] && [ "$wait" -le 20700 ]; then
+            echo "SEMO's prices for $day come out at about 01:00 UTC: waiting $(( wait / 60 )) minutes."
+            sleep "$wait"
+            git fetch -q origin main && git checkout -q FETCH_HEAD  # the laptop may have saved it
+          fi
           info=forecasts/$day.json
           now=$(date -u +%Y-%m-%dT%H:%MZ)
           # Can a saved forecast still be improved? Before its cut-off, and only if it lacks
