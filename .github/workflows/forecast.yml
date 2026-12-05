@@ -129,12 +129,15 @@ jobs:
           # PyTorch for the CPU only: a few hundred MB instead of a few GB.
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
           pip install -q -e isem-data -e "isem-forecast[foundation,gbm]"
+          # TimesFM 2.5 is the newest model: if it won't install, the others still forecast.
+          pip install -q -e "isem-forecast[pretrained]" \
+            || echo "::warning::TimesFM couldn't be installed: this forecast is saved without it."
 
-      # Chronos-2's weights (about 0.5 GB), kept between runs.
+      # Chronos-2's and TimesFM 2.5's weights (about 0.5 and 0.9 GB), kept between runs.
       - uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
-          key: chronos-2
+          key: chronos-2-timesfm-2.5
 
       - name: Restore the archive
         working-directory: isem-data

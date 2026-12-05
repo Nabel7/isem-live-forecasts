@@ -10,12 +10,13 @@ Back-tests can always be tuned after the fact. These can't: each forecast is com
 
 | File | What's in it |
 |---|---|
-| `2026-11-22.csv` | Every half-hour of the day (`timestamp_utc`), for each `method`: the forecast price (`median`) in €/MWh, and for the two models an 80% range (`low`, `high`) |
+| `2026-11-22.csv` | Every half-hour of the day (`timestamp_utc`), for each `method`: the forecast price (`median`) in €/MWh, and for the three models an 80% range (`low`, `high`) |
 | `2026-11-22.json` | When it was made, the cut-off, whether it was made in time (`in_time`), which wind forecast and which prices went in, and the versions of the models and code |
 
 The methods:
 
 - `chronos2_wind`: [Chronos-2](https://huggingface.co/amazon/chronos-2), Amazon's pre-trained forecasting model, given four weeks of prices and EirGrid's wind forecast.
+- `timesfm25_wind` (from 7 Dec 2026): [TimesFM 2.5](https://huggingface.co/google/timesfm-2.5-200m-pytorch), Google's pre-trained forecasting model, with the same inputs. Added after it tied with Chronos-2 in isem-forecast's wind test. Days before 7 Dec don't have it.
 - `lightgbm_wind`: gradient-boosted trees fitted on Irish data alone, with the same inputs.
 - `yesterday` and `week_average`: the same half-hour yesterday, and its average over the last week. The bar to beat.
 
