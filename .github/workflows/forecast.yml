@@ -81,14 +81,15 @@ jobs:
           fi
           info=forecasts/$day.json
           now=$(date -u +%Y-%m-%dT%H:%MZ)
-          # Can a saved forecast still be improved? Before its cut-off, and only if it lacks
-          # SEMO's wind forecast: as can_improve() in isem-forecast's live.py.
-          improvable='($now < .cutoff_utc) and (.wind_forecast_published_utc == null or ((.wind_source // "SEMO") != "SEMO"))'
+          # Can a saved forecast still be improved? Before its cut-off, and only if it lacks a
+          # recent SEMO wind forecast (one from at most 24 hours before the cut-off): as
+          # can_improve() in isem-forecast's live.py.
+          improvable='($now < .cutoff_utc) and (.wind_forecast_published_utc == null or ((.wind_source // "SEMO") != "SEMO") or (((.cutoff_utc | strptime("%Y-%m-%dT%H:%MZ") | mktime) - (.wind_forecast_published_utc | strptime("%Y-%m-%dT%H:%MZ") | mktime)) > 86400))'
           if [ ! -e "$info" ]; then
             echo "Forecasting $day."
             echo "todo=true" >> "$GITHUB_OUTPUT"
           elif jq -e --arg now "$now" "$improvable" "$info" >/dev/null; then
-            echo "$day has a forecast without SEMO's wind forecast: trying for a better one."
+            echo "$day has a forecast without a recent SEMO wind forecast: trying for a better one."
             echo "todo=true" >> "$GITHUB_OUTPUT"
           else
             echo "$day already has a forecast: nothing to do."
