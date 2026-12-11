@@ -149,6 +149,14 @@ jobs:
             echo "::error::The ARCHIVE_TOKEN secret isn't set, so the archive can't be read. See the top of this file."
             exit 1
           fi
+          # Two copies are backed up: the laptop's (latest) and GitHub's daily download
+          # (ci-latest). Take whichever was updated last, so a day the laptop's copy lags
+          # (11 Dec 2026: no prices for the day before) doesn't stop the forecast.
+          newest() { gh release view "$1" -R Nabel7/isem-data-archive --json assets \
+            --jq '[.assets[].updatedAt] | max // ""' 2>/dev/null; }
+          laptop=$(newest latest); github=$(newest ci-latest)
+          echo "latest: ${laptop:-none}; ci-latest: ${github:-none}"
+          if [[ "$github" > "$laptop" ]]; then export ISEM_RESTORE_PREFIX=ci-; fi
           zsh scripts/restore_data.sh github:Nabel7/isem-data-archive
 
       # The archive is backed up once a day; this brings it up to now. A source that
