@@ -8,10 +8,10 @@
 # none). Later runs before the cut-off try again only if it lacks SEMO's, and replace it
 # only with a better input ("save early, replace later": isem-forecast's live.py). Once
 # a day has SEMO's, or its cut-off has passed, the rest stop within seconds. A run that
-# comes too early stops quietly ("not ready yet"); only a run after the cut-off with
-# nothing saved fails. A run that comes after 15:00 UTC but before the prices are out
-# doesn't give up: it waits until 01:30 UTC and then forecasts, since GitHub often starts
-# no run at all between 01:00 and 09:00 UTC.
+# comes too early stops quietly ("not ready yet"); one that is still not ready from 07:00
+# UTC, two hours before the cut-off, fails so it shows. A run that comes after 15:00 UTC
+# but before the prices are out doesn't give up: it waits until 01:30 UTC and then
+# forecasts, since GitHub often starts no run at all between 01:00 and 09:00 UTC.
 # The laptop also starts this job by hand at 07:30 Irish time
 # (scripts/morning_forecast.sh), as a spare.
 #
@@ -170,8 +170,9 @@ jobs:
           python -m isem_data --datasets prices entsoe_prices wind_unit_forecasts entsoe_wind_forecasts \
             --start "$(date -u -d '3 days ago' +%Y-%m-%d)" --end "$(date -u +%Y-%m-%d)"
 
-      # "Not ready" before the cut-off just means too early (a later run will try again);
-      # after the cut-off it's a missed day, and the run fails so it shows.
+      # "Not ready" early on just means too early (a later run will try again). From 07:00
+      # UTC, two hours before the cut-off, the day is about to be missed, and the run fails
+      # so it shows: on 17 and 18 Dec 2026 every run stopped quietly and two days were lost.
       - name: Forecast
         run: |
           set +e
@@ -180,8 +181,8 @@ jobs:
           code=${PIPESTATUS[0]}
           set -e
           [ "$code" -eq 0 ] && exit 0
-          cutoff=$(date -u -d "$DAY -1 day 09:00" +%s)
-          if grep -q "^Not ready" "$RUNNER_TEMP/forecast.log" && [ "$(date -u +%s)" -lt "$cutoff" ]; then
+          last_call=$(date -u -d "$DAY -1 day 07:00" +%s)
+          if grep -q "^Not ready" "$RUNNER_TEMP/forecast.log" && [ "$(date -u +%s)" -lt "$last_call" ]; then
             echo "::notice::Not ready to forecast $DAY yet; a later run will try again before the cut-off."
             exit 0
           fi
