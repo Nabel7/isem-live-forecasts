@@ -1,0 +1,26 @@
+{
+  "day": "2026-12-20",
+  "made_at_utc": "2026-12-19T08:43:50Z",
+  "cutoff_utc": "2026-12-19T09:00Z",
+  "in_time": true,
+  "wind_source": "ENTSO-E",
+  "wind_forecast_published_utc": "2026-12-19T08:12Z",
+  "entsoe_ni_estimated": false,
+  "entsoe_scale_to_semo": 1.009,
+  "semo_stale_published_utc": "2026-12-17T18:14Z",
+  "newest_price_day": "2026-12-18",
+  "newest_price_source": "SEMO (half-hourly); ENTSO-E had no prices for 2026-12-19, so each method forecast that day first",
+  "methods_without_forecast": [],
+  "context_days": 28,
+  "versions": {
+    "model": "amazon/chronos-2",
+    "timesfm_model": "google/timesfm-2.5-200m-pytorch",
+    "chronos-forecasting": "2.3.2",
+    "timesfm": "3.0.2",
+    "jax": "0.10.2",
+    "lightgbm": "4.7.0",
+    "torch": "2.15.0",
+    "isem_forecast_commit": "42e054b9d076d40e7903b02ae04365e4de744c0f"
+  },
+  "saved_at_utc": "2026-12-19T08:57:17Z"
+}
