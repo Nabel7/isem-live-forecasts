@@ -35,13 +35,13 @@ To check when a forecast was made, look at its commit: GitHub records when every
 
 ## How it's made
 
-A GitHub job, [`.github/workflows/forecast.yml`](.github/workflows/forecast.yml), makes each forecast: it downloads the data with [isem-data](https://github.com/Nabel7/isem-data), forecasts with [isem-forecast](https://github.com/Nabel7/isem-forecast) (`python -m isem_forecast.live`), and commits the result.
+A GitHub job, [`.github/workflows/forecast.yml`](.github/workflows/forecast.yml), makes each forecast: it downloads the data, makes the forecast with our own code, and commits the result.
 
 The forecast for day D can be made once SEMO has published D-2's prices (01:00 UTC on D-1) and must be saved by the 09:00 UTC cut-off. GitHub's schedule starts runs hours late, so the job is scheduled six times, from 19:30 UTC the evening before; the first run inside that window saves a forecast, a run that comes too early stops quietly, and the rest stop at once unless they might improve it (see above). As a spare, a laptop starts the job by hand at 07:30 Irish time ([`scripts/morning_forecast.sh`](scripts/morning_forecast.sh)), makes the forecast itself if GitHub hasn't within 15 minutes, and tries again at 08:15 if needed. If two make one, whichever is pushed first is kept, and the other is dropped. Commits made on the laptop end in "(laptop)".
 
 If SEMO's or ENTSO-E's prices for the days before aren't published by the cut-off, that day has no forecast, and the failed run says why. A missing wind forecast no longer stops it (see above): on 26 Nov 2026, under the old rule of waiting for SEMO's until three hours before the cut-off, no run came in those hours and 27 Nov got no forecast.
 
-How these methods did in back-tests, and how much the live inputs differ from them (almost nothing), is in [isem-forecast's README](https://github.com/Nabel7/isem-forecast#the-morning-forecast). The live record will be scored on [Open Power Lab](https://nabel7.github.io/open-power-lab/forecasts/prices).
+The live record will be scored on [Open Power Lab](https://nabel7.github.io/open-power-lab/forecasts/prices).
 
 ## Licence
 
