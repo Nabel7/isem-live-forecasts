@@ -1,0 +1,26 @@
+{
+  "day": "2026-12-25",
+  "made_at_utc": "2026-12-24T01:33:50Z",
+  "cutoff_utc": "2026-12-24T09:00Z",
+  "in_time": true,
+  "wind_source": "ENTSO-E (Northern Ireland estimated)",
+  "wind_forecast_published_utc": "2026-12-24T00:51Z",
+  "entsoe_ni_estimated": true,
+  "entsoe_scale_to_semo": 0.97,
+  "semo_stale_published_utc": "2026-12-22T18:16Z",
+  "newest_price_day": "2026-12-24",
+  "newest_price_source": "ENTSO-E (hourly, each hour as two equal half-hours)",
+  "methods_without_forecast": [],
+  "context_days": 28,
+  "versions": {
+    "model": "amazon/chronos-2",
+    "timesfm_model": "google/timesfm-2.5-200m-pytorch",
+    "chronos-forecasting": "2.3.2",
+    "timesfm": "3.0.2",
+    "jax": "0.12.2",
+    "lightgbm": "4.7.0",
+    "torch": "2.16.0+cpu",
+    "isem_forecast_commit": "07870c998d10fd520c3ff49b981fbeb5200fe4d7"
+  },
+  "saved_at_utc": "2026-12-24T01:34:06Z"
+}
