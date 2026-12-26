@@ -22,8 +22,8 @@
 # the cut-off.
 #
 # Secrets (Settings > Secrets and variables > Actions):
-#   ARCHIVE_TOKEN   a fine-grained token that can read Nabel7/isem-data-archive (Contents:
-#                   read-only), to download the archive's releases
+#   ARCHIVE_TOKEN   a fine-grained token that can read Nabel7/isem-data-archive (to download
+#                   the archive's releases), isem-data and isem-forecast (Contents: read-only)
 #   ENTSOE_TOKEN    the ENTSO-E Transparency Platform token, for yesterday's prices
 
 name: Morning forecast
@@ -112,11 +112,15 @@ jobs:
         with:
           repository: Nabel7/isem-data
           path: isem-data
+          token: ${{ secrets.ARCHIVE_TOKEN }}
+          persist-credentials: false # don't leave the token on disk for later steps
 
       - uses: actions/checkout@v4
         with:
           repository: Nabel7/isem-forecast
           path: isem-forecast
+          token: ${{ secrets.ARCHIVE_TOKEN }}
+          persist-credentials: false # don't leave the token on disk for later steps
 
       - uses: actions/setup-python@v5
         with:
